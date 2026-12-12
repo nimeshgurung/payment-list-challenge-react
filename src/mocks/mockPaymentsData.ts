@@ -1,4 +1,4 @@
-import { Payment } from "../types/payment";
+import type { Payment } from "@shared/types";
 
 export const mockPayments134: Payment[] = [
   {

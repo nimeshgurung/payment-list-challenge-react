@@ -1,14 +1,10 @@
-import React from "react";
-import { I18N } from "./constants/i18n";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { PaymentsPage } from "./components/PaymentsPage";
+import { t } from "@/common/i18n";
+import { PaymentsPage } from "@/modules/payments";
 
-// This is required for tests to pass if ReactQuery is used
-// you don't have to use this library in your solution.
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      // disable retries is required for tests to pass if ReactQuery is used
       retry: false,
     },
   },
@@ -20,7 +16,7 @@ function App() {
       <div className="min-h-screen bg-gray-50">
         <header className="bg-white shadow-sm">
           <div className="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
-            <h1 className="text-3xl font-bold text-gray-900">{I18N.APP_TITLE}</h1>
+            <h1 className="text-3xl font-bold text-gray-900">{t("APP_TITLE")}</h1>
           </div>
         </header>
         <main className="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">

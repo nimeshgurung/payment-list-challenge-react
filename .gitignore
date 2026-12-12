@@ -1,0 +1,8 @@
+node_modules
+dist
+coverage
+junit.xml
+*.tsbuildinfo
+playwright-report
+test-results
+.DS_Store

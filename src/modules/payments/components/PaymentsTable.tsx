@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { t } from "@/common/i18n";
 import {
   StatusBadge,
@@ -23,11 +24,13 @@ const columns = [
 
 type PaymentsTableProps = {
   rows: PaymentRow[];
+  isRefreshing: boolean;
+  footer: ReactNode;
 };
 
-export const PaymentsTable = ({ rows }: PaymentsTableProps) => (
+export const PaymentsTable = ({ rows, isRefreshing, footer }: PaymentsTableProps) => (
   <TableWrapper>
-    <Table aria-label={t("PAGE_TITLE")}>
+    <Table aria-label={t("PAGE_TITLE")} aria-busy={isRefreshing}>
       <TableHeaderWrapper>
         <TableHeaderRow>
           {columns.map((column) => (
@@ -52,5 +55,6 @@ export const PaymentsTable = ({ rows }: PaymentsTableProps) => (
         ))}
       </TableBodyWrapper>
     </Table>
+    {footer}
   </TableWrapper>
 );

@@ -28,6 +28,9 @@ async function findBodyRows() {
 const getSearchInput = () => screen.getByRole("searchbox", { name: I18N.SEARCH_LABEL });
 const getSearchButton = () => screen.getByRole("button", { name: I18N.SEARCH_BUTTON });
 const getCurrencySelect = () => screen.getByRole("combobox", { name: I18N.CURRENCY_FILTER_LABEL });
+const getPreviousButton = () => screen.getByRole("button", { name: I18N.PREVIOUS_BUTTON });
+const getNextButton = () => screen.getByRole("button", { name: I18N.NEXT_BUTTON });
+const pageLabel = (page: number) => `${I18N.PAGE_LABEL} ${page}`;
 const queryClearButton = () => screen.queryByRole("button", { name: I18N.CLEAR_FILTERS });
 
 function search(text: string) {
@@ -312,5 +315,85 @@ describe("payments page: currency filter", () => {
     expect(getCurrencySelect()).toHaveValue("");
     expect(queryClearButton()).not.toBeInTheDocument();
     await waitFor(async () => expect(await findBodyRows()).toHaveLength(5));
+  });
+});
+
+describe("payments page: pagination", () => {
+  it("starts on page 1 with Previous disabled and Next enabled", async () => {
+    renderPage();
+    await findBodyRows();
+
+    expect(screen.getByText(pageLabel(1))).toBeInTheDocument();
+    expect(getPreviousButton()).toBeDisabled();
+    expect(getNextButton()).toBeEnabled();
+  });
+
+  it("shows the next five payments on Next and the first five again on Previous", async () => {
+    const requested = recordRequests();
+    renderPage();
+    const firstPageIds = await findColumn(0);
+
+    fireEvent.click(getNextButton());
+
+    expect(await screen.findByText(pageLabel(2))).toBeInTheDocument();
+    await waitFor(async () => expect(await findColumn(0)).not.toEqual(firstPageIds));
+    expect(requested.at(-1)?.get("page")).toBe("2");
+    expect(requested.at(-1)?.get("pageSize")).toBe("5");
+    expect(getPreviousButton()).toBeEnabled();
+
+    fireEvent.click(getPreviousButton());
+
+    await waitFor(async () => expect(await findColumn(0)).toEqual(firstPageIds));
+    expect(getPreviousButton()).toBeDisabled();
+  });
+
+  it("keeps the current rows on screen, marked busy, while the next page loads", async () => {
+    renderPage();
+    await findBodyRows();
+
+    fireEvent.click(getNextButton());
+
+    expect(screen.getByRole("table")).toHaveAttribute("aria-busy", "true");
+    expect(await findBodyRows()).toHaveLength(5);
+    await waitFor(() => expect(screen.getByRole("table")).toHaveAttribute("aria-busy", "false"));
+  });
+
+  it("disables Next on the last page of results", async () => {
+    renderPage();
+    await findBodyRows();
+
+    pickCurrency("JPY");
+    await waitFor(async () => expect(new Set(await findColumn(4))).toEqual(new Set(["JPY"])));
+    expect(getNextButton()).toBeEnabled();
+
+    fireEvent.click(getNextButton());
+
+    await waitFor(async () => expect(await findBodyRows()).toHaveLength(1));
+    expect(getNextButton()).toBeDisabled();
+  });
+
+  it("goes back to page 1 when a filter changes on a later page", async () => {
+    const requested = recordRequests();
+    renderPage();
+    await findBodyRows();
+    fireEvent.click(getNextButton());
+    await screen.findByText(pageLabel(2));
+
+    pickCurrency("ZAR");
+
+    expect(await screen.findByText(pageLabel(1))).toBeInTheDocument();
+    await waitFor(() => expect(requested.at(-1)?.get("currency")).toBe("ZAR"));
+    expect(requested.at(-1)?.get("page")).toBe("1");
+    await waitFor(async () => expect(await findColumn(4)).toEqual(["ZAR", "ZAR", "ZAR", "ZAR"]));
+  });
+
+  it("hides the pagination when there is no table to page through", async () => {
+    renderPage();
+    await findBodyRows();
+
+    search("pay_404");
+    await screen.findByRole("alert");
+
+    expect(screen.queryByRole("button", { name: I18N.NEXT_BUTTON })).not.toBeInTheDocument();
   });
 });

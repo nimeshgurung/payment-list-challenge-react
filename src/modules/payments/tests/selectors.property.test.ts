@@ -2,7 +2,7 @@ import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import type { Payment } from "@shared/types";
 import { I18N } from "@/constants/i18n";
-import { errorMessage, toPaymentRow, toPaymentsStatus } from "../state/selectors";
+import { errorMessage, toPagination, toPaymentRow, toPaymentsStatus } from "../state/selectors";
 
 const optionalText = fc.option(fc.string({ minLength: 1 }), { nil: undefined });
 const anyPayment: fc.Arbitrary<Payment> = fc.record({
@@ -100,6 +100,32 @@ describe("toPaymentsStatus", () => {
         const status = toPaymentsStatus(query);
 
         expect("message" in status).toBe(status.kind === "error" || status.kind === "empty");
+      }),
+    );
+  });
+});
+
+const anyPageWindow = fc.record({
+  page: fc.integer({ min: 1, max: 50 }),
+  pageSize: fc.integer({ min: 1, max: 20 }),
+  total: fc.nat({ max: 500 }),
+});
+
+describe("toPagination", () => {
+  it("allows previous on every page but the first", () => {
+    fc.assert(
+      fc.property(anyPageWindow, (pageWindow) => {
+        expect(toPagination(pageWindow).canGoPrevious).toBe(pageWindow.page > 1);
+      }),
+    );
+  });
+
+  it("allows next exactly when a later page holds at least one payment", () => {
+    fc.assert(
+      fc.property(anyPageWindow, (pageWindow) => {
+        const lastPage = Math.max(1, Math.ceil(pageWindow.total / pageWindow.pageSize));
+
+        expect(toPagination(pageWindow).canGoNext).toBe(pageWindow.page < lastPage);
       }),
     );
   });

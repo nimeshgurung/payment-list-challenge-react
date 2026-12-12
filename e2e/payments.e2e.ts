@@ -64,3 +64,25 @@ test("payments can be filtered by currency with no accessibility violations", as
   await expect(table.getByRole("cell", { name: "ZAR", exact: true })).toHaveCount(4);
   await expectNoAccessibilityViolations(page);
 });
+
+test("the pages can be walked forward and back with no accessibility violations", async ({
+  page,
+}) => {
+  const firstCell = page.getByRole("table", { name: I18N.PAGE_TITLE }).getByRole("cell").first();
+  const previous = page.getByRole("button", { name: I18N.PREVIOUS_BUTTON });
+
+  await page.goto("/");
+  await expect(firstCell).toHaveText("pay_134_1");
+  await expect(previous).toBeDisabled();
+
+  await page.getByRole("button", { name: I18N.NEXT_BUTTON }).click();
+
+  await expect(page.getByText(`${I18N.PAGE_LABEL} 2`)).toBeVisible();
+  await expect(firstCell).not.toHaveText("pay_134_1");
+  await expectNoAccessibilityViolations(page);
+
+  await previous.click();
+
+  await expect(page.getByText(`${I18N.PAGE_LABEL} 1`)).toBeVisible();
+  await expect(firstCell).toHaveText("pay_134_1");
+});

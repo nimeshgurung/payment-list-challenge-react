@@ -59,3 +59,15 @@ export function toPaymentsStatus(query: QuerySnapshot): PaymentsStatus {
   }
   return { kind: "ready" };
 }
+
+type PageWindow = {
+  page: number;
+  pageSize: number;
+  total: number;
+};
+
+export const toPagination = ({ page, pageSize, total }: PageWindow) => ({
+  page,
+  canGoPrevious: page > 1,
+  canGoNext: page * pageSize < total,
+});

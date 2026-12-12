@@ -23,3 +23,39 @@ export const toPaymentRow = (payment: Payment): PaymentRow => ({
 
 export const hasActiveFilters = (filters: FilterState): boolean =>
   filters.draftSearch !== "" || filters.search !== "";
+
+type PaymentsStatus =
+  | { kind: "loading" }
+  | { kind: "ready" }
+  | { kind: "empty"; message: string }
+  | { kind: "error"; message: string };
+
+type QuerySnapshot = {
+  isPending: boolean;
+  isError: boolean;
+  errorStatus: number | undefined;
+  rowCount: number;
+};
+
+export function errorMessage(status: number | undefined): string {
+  if (status === 404) {
+    return t("PAYMENT_NOT_FOUND");
+  }
+  if (status !== undefined && status >= 500) {
+    return t("INTERNAL_SERVER_ERROR");
+  }
+  return t("SOMETHING_WENT_WRONG");
+}
+
+export function toPaymentsStatus(query: QuerySnapshot): PaymentsStatus {
+  if (query.isError) {
+    return { kind: "error", message: errorMessage(query.errorStatus) };
+  }
+  if (query.isPending) {
+    return { kind: "loading" };
+  }
+  if (query.rowCount === 0) {
+    return { kind: "empty", message: t("NO_PAYMENTS_FOUND") };
+  }
+  return { kind: "ready" };
+}

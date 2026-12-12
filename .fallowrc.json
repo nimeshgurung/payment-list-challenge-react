@@ -48,13 +48,13 @@
       },
       {
         "name": "app",
-        "patterns": ["src/App.tsx", "src/main.tsx"]
+        "patterns": ["src/App.tsx", "src/AppErrorBoundary.tsx", "src/main.tsx"]
       }
     ],
     "rules": [
       {
         "from": "tests",
-        "allow": ["api", "modules", "common", "constants", "mocks", "contract"]
+        "allow": ["app", "api", "modules", "common", "constants", "mocks", "contract"]
       },
       {
         "from": "contract-tests",

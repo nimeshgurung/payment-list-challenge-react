@@ -1,7 +1,7 @@
 {
   "$schema": "./node_modules/fallow/schema.json",
   "ignorePatterns": ["public/mockServiceWorker.js"],
-  "ignoreDependencies": ["fast-xml-parser", "date-fns"],
+  "ignoreDependencies": ["fast-xml-parser"],
   "health": {
     "maxCyclomatic": 10
   },
@@ -11,22 +11,85 @@
   },
   "boundaries": {
     "zones": [
-      { "name": "contract-tests", "patterns": ["shared/**/tests/**"] },
-      { "name": "contract", "patterns": ["shared/**"] },
-      { "name": "constants", "patterns": ["src/constants/**"] },
-      { "name": "mocks", "patterns": ["src/mocks/**"] },
-      { "name": "common", "autoDiscover": ["src/common"], "publicFiles": ["index.ts"] },
-      { "name": "modules", "autoDiscover": ["src/modules"], "publicFiles": ["index.ts"] },
-      { "name": "app", "patterns": ["src/App.tsx", "src/main.tsx"] }
+      {
+        "name": "tests",
+        "patterns": ["src/**/tests/*.test.tsx", "src/api/tests/**"]
+      },
+      {
+        "name": "contract-tests",
+        "patterns": ["shared/**/tests/**"]
+      },
+      {
+        "name": "contract",
+        "patterns": ["shared/**"]
+      },
+      {
+        "name": "constants",
+        "patterns": ["src/constants/**"]
+      },
+      {
+        "name": "mocks",
+        "patterns": ["src/mocks/**"]
+      },
+      {
+        "name": "common",
+        "autoDiscover": ["src/common"],
+        "publicFiles": ["index.ts"]
+      },
+      {
+        "name": "modules",
+        "autoDiscover": ["src/modules"],
+        "publicFiles": ["index.ts"]
+      },
+      {
+        "name": "api",
+        "patterns": ["src/api/**"],
+        "publicFiles": ["src/api/index.ts"]
+      },
+      {
+        "name": "app",
+        "patterns": ["src/App.tsx", "src/main.tsx"]
+      }
     ],
     "rules": [
-      { "from": "contract-tests", "allow": ["contract", "mocks", "constants"] },
-      { "from": "contract", "allow": [] },
-      { "from": "constants", "allow": [] },
-      { "from": "mocks", "allow": ["constants"], "allowTypeOnly": ["contract"] },
-      { "from": "common", "allow": ["constants"], "allowTypeOnly": ["contract"] },
-      { "from": "modules", "allow": ["common", "constants", "contract"] },
-      { "from": "app", "allow": ["modules", "common", "constants", "mocks"] }
+      {
+        "from": "tests",
+        "allow": ["api", "modules", "common", "constants", "mocks", "contract"]
+      },
+      {
+        "from": "contract-tests",
+        "allow": ["contract", "mocks", "constants"]
+      },
+      {
+        "from": "contract",
+        "allow": []
+      },
+      {
+        "from": "constants",
+        "allow": []
+      },
+      {
+        "from": "mocks",
+        "allow": ["constants"],
+        "allowTypeOnly": ["contract"]
+      },
+      {
+        "from": "common",
+        "allow": ["constants"],
+        "allowTypeOnly": ["contract"]
+      },
+      {
+        "from": "modules",
+        "allow": ["api", "common", "constants", "contract"]
+      },
+      {
+        "from": "api",
+        "allow": ["common", "constants", "contract"]
+      },
+      {
+        "from": "app",
+        "allow": ["modules", "common", "constants", "mocks"]
+      }
     ]
   },
   "overrides": [

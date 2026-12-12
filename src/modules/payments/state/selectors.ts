@@ -1,6 +1,7 @@
 import type { Payment } from "@shared/types";
 import { formatAmount, formatDate } from "@/common/format";
 import { t } from "@/common/i18n";
+import type { FilterState } from "./filterReducer";
 
 export type PaymentRow = {
   id: string;
@@ -19,3 +20,6 @@ export const toPaymentRow = (payment: Payment): PaymentRow => ({
   currency: payment.currency || t("EMPTY_CURRENCY"),
   status: payment.status,
 });
+
+export const hasActiveFilters = (filters: FilterState): boolean =>
+  filters.draftSearch !== "" || filters.search !== "";

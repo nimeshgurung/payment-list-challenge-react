@@ -14,19 +14,6 @@ export const Title = styled.h2`
   margin-bottom: 1.5rem;
 `;
 
-export const FlexRow = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  margin-bottom: 1.5rem;
-
-  @media (min-width: 768px) {
-    flex-direction: row;
-    justify-content: space-between;
-    align-items: center;
-  }
-`;
-
 export const FilterRow = styled.div`
   display: flex;
   flex-direction: column;

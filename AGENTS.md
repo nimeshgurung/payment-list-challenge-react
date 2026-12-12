@@ -9,7 +9,7 @@ Read `architecture.md` before changing anything.
 - User-facing text comes only from `src/constants/i18n.ts`.
 - `shared/types` exports types only: no functions, constants, or schemas.
 - No `utils`, `helpers`, or `lib` folder inside a module.
-- Before writing a helper: use the platform, then an approved library (`date-fns`, `es-toolkit`) imported one function at a time; put domain logic in module `state/`; put anything left in `src/common/format` and justify it in the pull request.
+- Before writing a helper: use the platform, then an approved library (`date-fns`, `es-toolkit`) imported one function at a time; put domain logic in module `state/`; put anything left in `src/common/format`.
 - Search for an existing function before writing one; duplicates fail the build.
 - Import across folders only through `index.ts`; nothing imports upward.
 - Tests go through a module's `index.ts`; only reducers, selectors, and formatters are tested directly.

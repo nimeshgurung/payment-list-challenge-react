@@ -205,7 +205,7 @@ flowchart TB
   L -->|"yes"| LU["Import that one function"]
   L -->|"no"| D["Does it know about payments,<br/>filters or I18N?"]
   D -->|"yes"| DU["Domain logic:<br/>module state/ selectors"]
-  D -->|"no"| SU["Add to common/format<br/>and justify it in the pull request"]
+  D -->|"no"| SU["Add to common/format"]
 ```
 
 - No `utils`, `helpers` or `lib` folder inside a module.

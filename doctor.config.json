@@ -1,0 +1,11 @@
+{
+  "ignore": {
+    "files": ["src/App.test.tsx", "src/constants/**", "src/mocks/node.ts", "public/**"]
+  },
+  "supplyChain": {
+    "enabled": false
+  },
+  "noScore": true,
+  "share": false,
+  "blocking": "warning"
+}

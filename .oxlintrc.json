@@ -1,0 +1,41 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "unicorn", "oxc", "react", "jsx-a11y", "import", "vitest", "promise"],
+  "categories": {
+    "correctness": "error",
+    "suspicious": "error",
+    "perf": "error"
+  },
+  "rules": {
+    "eslint/complexity": ["error", { "max": 10 }],
+    "eslint/max-depth": ["error", { "max": 3 }],
+    "eslint/max-lines-per-function": ["error", { "max": 80, "skipBlankLines": true }],
+    "eslint/no-console": "error",
+    "eslint/no-restricted-imports": [
+      "error",
+      {
+        "paths": [
+          { "name": "lodash", "message": "Import one function from es-toolkit instead." },
+          { "name": "lodash-es", "message": "Import one function from es-toolkit instead." },
+          { "name": "underscore", "message": "Import one function from es-toolkit instead." },
+          { "name": "ramda", "message": "Import one function from es-toolkit instead." }
+        ]
+      }
+    ],
+    "import/no-cycle": "error",
+    "import/no-unassigned-import": ["error", { "allow": ["**/*.css"] }],
+    "react/rules-of-hooks": "error",
+    "react/exhaustive-deps": "error",
+    "react/react-in-jsx-scope": "off",
+    "typescript/ban-ts-comment": "error",
+    "typescript/consistent-type-imports": "error",
+    "typescript/no-explicit-any": "error"
+  },
+  "ignorePatterns": [
+    "dist",
+    "public/mockServiceWorker.js",
+    "src/App.test.tsx",
+    "src/constants",
+    "src/mocks/node.ts"
+  ]
+}

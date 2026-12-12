@@ -1,0 +1,14 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "printWidth": 100,
+  "ignorePatterns": [
+    "dist",
+    "public/mockServiceWorker.js",
+    "src/App.test.tsx",
+    "src/constants",
+    "src/mocks/mockPaymentsData.ts",
+    "src/mocks/node.ts",
+    "package-lock.json",
+    "**/*.md"
+  ]
+}

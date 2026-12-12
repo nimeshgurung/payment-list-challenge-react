@@ -1,4 +1,4 @@
-import styled from "styled-components";
+import { styled } from "styled-components";
 
 export const Container = styled.div`
   width: 100%;
@@ -147,18 +147,18 @@ export const TableCell = styled.td`
   color: #4b5563;
 `;
 
-export const StatusBadge = styled.span<{ status: string }>`
+export const StatusBadge = styled.span<{ $status: string }>`
   padding: 0.25rem 0.75rem;
   border-radius: 0.375rem;
   font-size: 0.75rem;
   font-weight: 600;
 
   ${(props) =>
-    props.status === "completed"
+    props.$status === "completed"
       ? `background-color: #d1fae5; color: #15803d;`
-      : props.status === "pending"
-      ? `background-color: #fef3c7; color: #92400e;`
-      : `background-color: #fee2e2; color: #b91c1c;`}
+      : props.$status === "pending"
+        ? `background-color: #fef3c7; color: #92400e;`
+        : `background-color: #fee2e2; color: #b91c1c;`}
 `;
 
 export const Spinner = styled.div`
@@ -220,7 +220,7 @@ export const PaginationButton = styled.button`
 `;
 
 export const TableHeaderWrapper = styled.thead`
-  background-color: #f9fafb; /* Slightly darker background to differentiate the header */
+  background-color: #f9fafb;
 `;
 
 export const TableHeaderRow = styled.tr`

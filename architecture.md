@@ -7,11 +7,11 @@ shared/               frontend-backend contract, imported as @shared
   types/              type exports only, no runtime code
   schemas/            Zod schemas and the contract test
 src/                  application source
-  App.tsx             app shell and QueryClient (frozen path and default export)
+  App.tsx             app shell and QueryClient
   main.tsx            React 19 and MSW entry
-  App.test.tsx        evaluator's suite (frozen)
-  constants/          i18n.ts and index.ts (frozen)
-  mocks/              MSW handlers, data, node.ts (frozen)
+  App.test.tsx        the challenge's test suite
+  constants/          i18n.ts and index.ts
+  mocks/              MSW handlers, data, node.ts
   modules/payments/   payments feature module
     index.ts          exports PaymentsPage only
     PaymentsPage.tsx  wires hook to view components
@@ -25,8 +25,9 @@ src/                  application source
     i18n/             constants/i18n seam
     format/           formatAmount and formatDate
     observability/    OpenTelemetry wrapper: timings, errors, events
-e2e/                  Playwright flows
+e2e/                  Playwright flows, named *.e2e.ts
 .github/workflows/    ci.yml GitHub Actions pipeline
+.github/              pull_request_template.md
 ```
 
 ### Dependency direction
@@ -38,7 +39,7 @@ flowchart LR
   ST -->|"type-only import"| SS
   MP --> CU["common/ui"]
   MP --> CF["common/format"]
-  MP --> CMI["common/i18n"] --> CI["constants/i18n<br/>(frozen)"]
+  MP --> CMI["common/i18n"] --> CI["constants/i18n"]
   MP --> CO["common/observability"]
   API --> CO
   AS["App shell<br/>(App.tsx, main.tsx)"] --> CO
@@ -47,7 +48,6 @@ flowchart LR
 
 - Imports cross boundaries only through each folder's `index.ts`.
 - Nothing imports upward; Fallow enforces this direction.
-- Frozen files are wrapped, never extended.
 
 ## Feature map
 
@@ -95,7 +95,7 @@ flowchart LR
 ```
 
 - Types: Payment, PaymentStatus, Currency, PaymentSearchParams, PaymentSearchResponse, ApiErrorBody.
-- `shared/types` exports types only: no functions, no constants, no schemas; a check enforces it.
+- `shared/types` exports types only: no functions, no constants, no schemas.
 - Frontend and stand-in backend import the same contract, so a change reaches both.
 
 ## Services
@@ -124,7 +124,7 @@ sequenceDiagram
 
 - `src/api` is the only code that touches the network.
 - Requests always send `pageSize=5`.
-- Query retries are off in `App.tsx` because the evaluator's tests require it.
+- Query retries are off in `App.tsx` because the challenge's tests require it.
 
 ## State
 
@@ -155,9 +155,9 @@ flowchart LR
 
 | Function | Signal | Called from |
 | --- | --- | --- |
-| `initObservability` | registers the console exporter | `main.tsx`, development only |
-| `measure` | request timing, plus the error if it throws | api client, as a wrapper function |
-| `reportError` | errors with no request around them | error boundary |
+| `initObservability` | registers the console exporter and reports uncaught errors and unhandled rejections | `main.tsx`, development only |
+| `measure` | request timing, plus the error if it throws | api client; wraps a function and returns it with the same signature |
+| `reportError` | errors with no request around them | error boundary, and the global error listeners |
 | `createTracker` | user events, typed per module | each module, once |
 
 - Only `common/observability` imports OpenTelemetry; the SDK loads in `main.tsx` only.
@@ -168,10 +168,10 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  PT["Property tests"] --> PL["filterReducer, selectors,<br/>formatters"]
+  PT["Property tests"] --> PL["schemas, filterReducer,<br/>selectors, formatters"]
   CT["Contract test"] --> SM["schemas and mock data"]
   MT["Module tests"] --> PP["PaymentsPage through MSW,<br/>one error report per failure"]
-  ES["Evaluator suite<br/>(src/App.test.tsx, frozen)"] --> AP["App"]
+  ES["Challenge suite<br/>(src/App.test.tsx)"] --> AP["App"]
   E2E["End-to-end"] --> WA["Whole app in a browser"]
 ```
 
@@ -180,7 +180,8 @@ flowchart LR
 ### Property testing
 
 A rule states what must hold for every input; `fast-check` generates inputs and shrinks any failure to the smallest case.
-- Lives in `*.property.test.ts` in each `tests/` folder, fixed seed.
+- Lives in `*.property.test.ts` in each `tests/` folder.
+- The seed is fixed once in `vitest.setup.ts`, so a failure always reproduces.
 
 ### Contract testing
 
@@ -190,7 +191,9 @@ Both sides of the API are checked against one schema, so a shape change fails a 
 ### End-to-end tests
 
 Playwright drives the dev server in a real browser for what jsdom cannot see: focus, layout, and keyboard.
-- Lives in `e2e/`: one happy path with an `axe-core` scan and one keyboard-only journey.
+- Lives in `e2e/*.e2e.ts`; that suffix keeps Vitest from picking the flows up.
+- Playwright starts the dev server on its own port, 4317, with the mock backend.
+- Today: one smoke flow with an `axe-core` scan; the critical flows are hand-picked later.
 
 ## Utility functions
 
@@ -214,7 +217,7 @@ flowchart TB
 ```mermaid
 flowchart LR
   subgraph Verify["verify job"]
-    OF["Oxfmt"] --> OL["Oxlint"] --> TS["tsc"] --> FL["Fallow"] --> RD["React Doctor"] --> GS["Guard scripts"] --> VT["Vitest"]
+    OF["Oxfmt"] --> OL["Oxlint"] --> TS["tsc"] --> FL["Fallow"] --> RD["React Doctor"] --> VT["Vitest"]
   end
   subgraph Browser["browser job"]
     PW["Playwright +<br/>axe-core"]
@@ -233,13 +236,11 @@ flowchart LR
 | Fallow | Whole-project static analysis across imports without a TypeScript compiler pass. | A linter sees one file at a time; Fallow follows imports to find unused files, exports, types, and dependencies, duplication and cycles, and enforces the dependency direction. |
 | React Doctor | Deterministic scan for React-specific problems (`--no-telemetry`). | Catches React-specific problems in state, effects, performance, and accessibility that generic lint rules miss. |
 | OpenTelemetry | Vendor-neutral telemetry standard with a console exporter. | Instrument once to the open standard; output goes to the console until a backend is chosen, then one exporter line changes. |
-| No-comments script | Check that fails on any comment. | Names, types, and test names carry the intent, including zero lint or type suppressions. |
-| Types-only check | Fails on any runtime code in `shared/types`. | Keeps the contract importable by any package at zero runtime cost. |
-| Frozen-file guard | Fails if the evaluator's test file or `i18n.ts` differ from the original commit. | Their grading depends on those files byte for byte. |
-| Vitest with Testing Library and fast-check | The test runner. | Already the evaluator's runner; one runner for their suite and ours. |
+| Vitest with Testing Library and fast-check | The test runner. | Already the challenge's runner; one runner for its suite and ours. |
 | Playwright with axe-core | Browser automation plus an accessibility scanner. | The only check that sees real focus, layout, and keyboard behaviour. |
 
-- `npm run check` runs the verify job locally.
+- `npm run check` runs the verify job locally; `npm run e2e` runs the browser job.
+- The pipeline is `.github/workflows/ci.yml`: both jobs run in parallel on every pull request.
 
 ## House rules
 

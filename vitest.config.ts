@@ -8,6 +8,7 @@ export default mergeConfig(
       reporters: ["junit", "verbose"],
       environment: "jsdom",
       globals: true,
+      setupFiles: ["./vitest.setup.ts"],
       outputFile: {
         junit: "./junit.xml",
       },

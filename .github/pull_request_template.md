@@ -1,11 +1,7 @@
-## What
-_One or two sentences._
+## Architectural changes
 
-## Why
-_The problem this solves._
+Show the architectural changes that have happened with this PR, as diagrams: the architecture before it and the architecture after it.
 
-## Alternatives considered
-_What else was weighed and why it lost._
+### Before
 
-## How it was tested
-_Checks run and their result._
+### After

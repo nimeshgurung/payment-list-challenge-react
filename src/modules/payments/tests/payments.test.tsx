@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
-import { API_URL } from "@/constants";
+import { API_URL, CURRENCIES } from "@/constants";
 import { I18N } from "@/constants/i18n";
 import { server } from "@/mocks/node";
 import { PaymentsPage } from "../index";
@@ -27,11 +27,20 @@ async function findBodyRows() {
 
 const getSearchInput = () => screen.getByRole("searchbox", { name: I18N.SEARCH_LABEL });
 const getSearchButton = () => screen.getByRole("button", { name: I18N.SEARCH_BUTTON });
+const getCurrencySelect = () => screen.getByRole("combobox", { name: I18N.CURRENCY_FILTER_LABEL });
 const queryClearButton = () => screen.queryByRole("button", { name: I18N.CLEAR_FILTERS });
 
 function search(text: string) {
   fireEvent.change(getSearchInput(), { target: { value: text } });
   fireEvent.click(getSearchButton());
+}
+
+function pickCurrency(currency: string) {
+  fireEvent.change(getCurrencySelect(), { target: { value: currency } });
+}
+
+async function findColumn(index: number) {
+  return (await findBodyRows()).map((row) => cellTexts(row)[index]);
 }
 
 function recordRequests() {
@@ -238,5 +247,70 @@ describe("payments page: error and empty states", () => {
 
     expect(await findBodyRows()).toHaveLength(5);
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+});
+
+describe("payments page: currency filter", () => {
+  it("offers every currency after the default option", () => {
+    renderPage();
+
+    const options = within(getCurrencySelect()).getAllByRole("option");
+
+    expect(options.map((option) => option.textContent)).toEqual([
+      I18N.CURRENCIES_OPTION,
+      ...CURRENCIES,
+    ]);
+    expect(getCurrencySelect()).toHaveValue("");
+  });
+
+  it("filters as soon as a currency is picked, without pressing Search", async () => {
+    const requested = recordRequests();
+    renderPage();
+    await findBodyRows();
+
+    pickCurrency("ZAR");
+
+    await waitFor(async () => expect(await findColumn(4)).toEqual(["ZAR", "ZAR", "ZAR", "ZAR"]));
+    expect(requested[1]?.get("currency")).toBe("ZAR");
+    expect(requested[1]?.has("search")).toBe(false);
+  });
+
+  it("combines the applied search with the picked currency", async () => {
+    const requested = recordRequests();
+    renderPage();
+    await findBodyRows();
+
+    search("pay_134");
+    pickCurrency("USD");
+
+    await waitFor(() => expect(requested.at(-1)?.get("currency")).toBe("USD"));
+    expect(requested.at(-1)?.get("search")).toBe("pay_134");
+    await waitFor(async () => expect(new Set(await findColumn(4))).toEqual(new Set(["USD"])));
+    expect((await findColumn(0)).every((id) => id?.startsWith("pay_134"))).toBe(true);
+  });
+
+  it("does not apply text that was typed but not searched for", async () => {
+    const requested = recordRequests();
+    renderPage();
+    await findBodyRows();
+
+    fireEvent.change(getSearchInput(), { target: { value: "pay_134" } });
+    pickCurrency("EUR");
+
+    await waitFor(() => expect(requested.at(-1)?.get("currency")).toBe("EUR"));
+    expect(requested.at(-1)?.has("search")).toBe(false);
+  });
+
+  it("resets the currency and the list on clear", async () => {
+    renderPage();
+    await findBodyRows();
+    pickCurrency("CZK");
+    await waitFor(async () => expect(await findBodyRows()).toHaveLength(1));
+
+    fireEvent.click(queryClearButton()!);
+
+    expect(getCurrencySelect()).toHaveValue("");
+    expect(queryClearButton()).not.toBeInTheDocument();
+    await waitFor(async () => expect(await findBodyRows()).toHaveLength(5));
   });
 });

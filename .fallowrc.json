@@ -9,9 +9,29 @@
     "mode": "mild",
     "threshold": 0
   },
+  "boundaries": {
+    "zones": [
+      { "name": "contract-tests", "patterns": ["shared/**/tests/**"] },
+      { "name": "contract", "patterns": ["shared/**"] },
+      { "name": "constants", "patterns": ["src/constants/**"] },
+      { "name": "mocks", "patterns": ["src/mocks/**"] },
+      { "name": "common", "autoDiscover": ["src/common"], "publicFiles": ["index.ts"] },
+      { "name": "modules", "autoDiscover": ["src/modules"], "publicFiles": ["index.ts"] },
+      { "name": "app", "patterns": ["src/App.tsx", "src/main.tsx"] }
+    ],
+    "rules": [
+      { "from": "contract-tests", "allow": ["contract", "mocks", "constants"] },
+      { "from": "contract", "allow": [] },
+      { "from": "constants", "allow": [] },
+      { "from": "mocks", "allow": ["constants"], "allowTypeOnly": ["contract"] },
+      { "from": "common", "allow": ["constants"], "allowTypeOnly": ["contract"] },
+      { "from": "modules", "allow": ["common", "constants", "contract"] },
+      { "from": "app", "allow": ["modules", "common", "constants", "mocks"] }
+    ]
+  },
   "overrides": [
     {
-      "files": ["src/components/components.tsx", "src/constants/index.ts"],
+      "files": ["src/common/ui/**", "src/constants/index.ts"],
       "rules": {
         "unused-exports": "off"
       }

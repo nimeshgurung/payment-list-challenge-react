@@ -1,4 +1,4 @@
-import { Container } from "./components";
+import { Container } from "@/common/ui";
 
 export const PaymentsPage = () => {
   return <Container>Start here</Container>;

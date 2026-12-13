@@ -1,1 +1,1 @@
-export type { ApiErrorBody, Payment, PaymentSearchResponse } from "./types";
+export type { ApiErrorBody, Payment, PaymentSearchParams, PaymentSearchResponse } from "./types";

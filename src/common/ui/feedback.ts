@@ -8,7 +8,7 @@ export const StatusBadge = styled.span<{ $status: string }>`
 
   ${(props) =>
     props.$status === "completed"
-      ? `background-color: #d1fae5; color: #15803d;`
+      ? `background-color: #d1fae5; color: #166534;`
       : props.$status === "pending"
         ? `background-color: #fef3c7; color: #92400e;`
         : `background-color: #fee2e2; color: #b91c1c;`}

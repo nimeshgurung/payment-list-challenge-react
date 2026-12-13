@@ -34,12 +34,14 @@ export const SearchForm = ({
         <FilterRow>
           <SearchInput
             type="search"
+            name="search"
             aria-label={t("SEARCH_LABEL")}
             placeholder={t("SEARCH_PLACEHOLDER")}
             value={draft}
             onChange={(event) => onDraftChange(event.target.value)}
           />
           <Select
+            name="currency"
             aria-label={t("CURRENCY_FILTER_LABEL")}
             value={currency}
             onChange={(event) => onCurrencyChange(event.target.value)}

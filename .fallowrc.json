@@ -92,13 +92,5 @@
         "allow": ["modules", "common", "constants", "mocks"]
       }
     ]
-  },
-  "overrides": [
-    {
-      "files": ["src/common/ui/**"],
-      "rules": {
-        "unused-exports": "off"
-      }
-    }
-  ]
+  }
 }

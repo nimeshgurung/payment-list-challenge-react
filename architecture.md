@@ -3,33 +3,35 @@
 ## Folder structure
 
 ```text
-shared/               frontend-backend contract, imported as @shared
-  types/              type exports only, no runtime code
-  schemas/            Zod schemas and the contract test
-functions/            preview-only API, answers /api/payments from the mock handlers
-src/                  application source
-  App.tsx             app shell and QueryClient
-  main.tsx            React 19 and MSW entry
-  App.test.tsx        the challenge's test suite
-  constants/          i18n.ts and index.ts
-  mocks/              MSW handlers, data, node.ts
-  modules/payments/   payments feature module
-    index.ts          exports PaymentsPage only
-    PaymentsPage.tsx  wires hook to view components
-    types/            types used by more than one file in the module
-    state/            filter state, actions, reducer, selectors
-    hooks/            usePaymentsPage state and query hook
-    components/       SearchForm, PaymentsTable, Pagination, StatusMessage
-    tests/            module and property tests
-  api/                paymentsClient, ApiError, and tests
-  common/             frontend-only shared code
-    ui/               styled primitives
-    i18n/             constants/i18n seam
-    format/           formatAmount and formatDate
-    observability/    OpenTelemetry wrapper: timings, errors, events
-e2e/                  Playwright flows, named *.e2e.ts
-.github/workflows/    ci.yml GitHub Actions pipeline
-.github/              pull_request_template.md
+shared/                 frontend-backend contract, imported as @shared
+  types/                type exports only, no runtime code
+  schemas/              Zod schemas and the contract test
+functions/              preview-only API, answers /api/payments from the mock handlers
+src/                    application source
+  App.tsx               app shell and QueryClient
+  AppErrorBoundary.tsx  fallback for render errors, reports them
+  main.tsx              React 19 and MSW entry
+  App.test.tsx          the challenge's test suite
+  constants/            i18n.ts and index.ts
+  mocks/                MSW handlers, data, node.ts
+  tests/                app-level tests
+  modules/payments/     payments feature module
+    index.ts            exports PaymentsPage only
+    PaymentsPage.tsx    wires hook to view components
+    types/              types used by more than one file in the module
+    state/              filter state, actions, reducer, selectors
+    hooks/              usePaymentsPage state and query hook
+    components/         SearchForm, PaymentsTable, Pagination, StatusMessage
+    tests/              module and property tests
+  api/                  paymentsClient, ApiError, and tests
+  common/               frontend-only shared code
+    ui/                 styled primitives
+    i18n/               constants/i18n seam
+    format/             formatAmount and formatDate
+    observability/      OpenTelemetry wrapper: timings, errors, events
+e2e/                    Playwright flows, named *.e2e.ts
+.github/workflows/      ci.yml GitHub Actions pipeline
+.github/                pull_request_template.md
 ```
 
 ### Dependency direction
@@ -96,7 +98,7 @@ flowchart LR
   T -->|"typed"| M["mocks/<br/>stand-in backend"]
 ```
 
-- Types: Payment, PaymentStatus, Currency, PaymentSearchParams, PaymentSearchResponse, ApiErrorBody.
+- Types: Payment, PaymentSearchParams, PaymentSearchResponse, ApiErrorBody.
 - `shared/types` exports types only: no functions, no constants, no schemas.
 - Frontend and stand-in backend import the same contract, so a change reaches both.
 - A type that only one module uses lives in that module's `types/` folder when more than one of its files uses it. A type used by one file stays in that file, and component props stay with their component.
@@ -139,6 +141,7 @@ sequenceDiagram
 | Previous page | Unchanged | Unchanged | Minus `1`, floor `1` |
 | Clear | Initial | Initial | Initial |
 
+- Typing changes only the draft; Search applies the trimmed draft.
 - UI state lives in one reducer; server state lives in React Query keyed by applied filters.
 - Components hold no state; `usePaymentsPage` maps reducer and query to props.
 - Every state change is an explicit transition from a user event.
@@ -173,12 +176,14 @@ flowchart LR
 flowchart LR
   PT["Property tests"] --> PL["schemas, filterReducer,<br/>selectors, formatters"]
   CT["Contract test"] --> SM["schemas and mock data"]
-  MT["Module tests"] --> PP["PaymentsPage through MSW,<br/>one error report per failure"]
+  MT["Module tests"] --> PP["PaymentsPage through MSW"]
+  AT["App-level test"] --> EB["AppErrorBoundary"]
   ES["Challenge suite<br/>(src/App.test.tsx)"] --> AP["App"]
   E2E["End-to-end"] --> WA["Whole app in a browser"]
 ```
 
 - Tests target a module through its `index.ts`; only the reducer, selectors, and formatters are tested directly.
+- Direct tests are named `*.property.test.ts`; every other test is module-level, and Fallow makes it import through `index.ts`.
 
 ### Property testing
 
@@ -196,7 +201,8 @@ Both sides of the API are checked against one schema, so a shape change fails a 
 Playwright drives the dev server in a real browser for what jsdom cannot see: focus, layout, and keyboard.
 - Lives in `e2e/*.e2e.ts`; that suffix keeps Vitest from picking the flows up.
 - Playwright starts the dev server on its own port, 4317, with the mock backend.
-- Today: one smoke flow with an `axe-core` scan; the critical flows are hand-picked later.
+- Flows: table load, keyboard-only search and clear, the not-found error, the currency filter, and paging; each runs an `axe-core` scan.
+- Every flow also fails on any issue Chrome's DevTools would report for the page, such as a form field with no name; the flows run in full Chromium because the headless shell skips those checks.
 
 ## Utility functions
 
@@ -244,10 +250,10 @@ flowchart LR
 | React Doctor | Deterministic scan for React-specific problems (`--no-telemetry`). | Catches React-specific problems in state, effects, performance, and accessibility that generic lint rules miss. |
 | OpenTelemetry | Vendor-neutral telemetry standard with a console exporter. | Instrument once to the open standard; output goes to the console until a backend is chosen, then one exporter line changes. |
 | Vitest with Testing Library and fast-check | The test runner. | Already the challenge's runner; one runner for its suite and ours. |
-| Playwright with axe-core | Browser automation plus an accessibility scanner. | The only check that sees real focus, layout, and keyboard behaviour. |
+| Playwright with axe-core | Browser automation plus an accessibility scanner. | The only check that sees real focus, layout, and keyboard behaviour, and the only one that sees what Chrome's DevTools flags on the page. |
 | Cloudflare Pages | Static hosting with one address per branch. | Each pull request gets a live preview. A Pages Function serves the API from the mock handlers, so the link works in any browser and a reviewer can use the change without checking it out. |
 
-- `npm run check` runs the verify job locally; `npm run e2e` runs the browser job.
+- `npm run check` runs the verify job locally, including the challenge's own suite; `npm run e2e` runs the browser job.
 - The pipeline is `.github/workflows/ci.yml`: the verify and browser jobs run in parallel on every pull request.
 - When both pass, the preview job builds the app, deploys it to Cloudflare Pages with a function that serves the API from the mock handlers, and comments the address on the pull request.
 

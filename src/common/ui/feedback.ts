@@ -1,6 +1,7 @@
 import { styled } from "styled-components";
 
 export const StatusBadge = styled.span<{ $status: string }>`
+  margin-left: 1rem;
   padding: 0.25rem 0.75rem;
   border-radius: 0.375rem;
   font-size: 0.75rem;

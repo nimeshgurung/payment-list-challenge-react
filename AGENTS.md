@@ -13,7 +13,7 @@ Read `architecture.md` before changing anything.
 - Before writing a helper: use the platform, then an approved library (`date-fns`, `es-toolkit`) imported one function at a time; put domain logic in module `state/`; put anything left in `src/common/format`.
 - Search for an existing function before writing one; duplicates fail the build.
 - Import across folders only through `index.ts`; nothing imports upward.
-- Tests go through a module's `index.ts`; only reducers, selectors, and formatters are tested directly.
+- Tests go through a module's `index.ts`; only reducers, selectors, and formatters are tested directly, in files named `*.property.test.ts`.
 - End-to-end flows are named `e2e/*.e2e.ts`, never `.spec.ts` or `.test.ts`.
 - Property tests use the global seed in `vitest.setup.ts`; never set a seed per test.
 - Run `npm run check` and `npm run e2e`, and fix all failures before reporting done.

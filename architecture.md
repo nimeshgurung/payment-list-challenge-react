@@ -15,6 +15,7 @@ src/                  application source
   modules/payments/   payments feature module
     index.ts          exports PaymentsPage only
     PaymentsPage.tsx  wires hook to view components
+    types/            types used by more than one file in the module
     state/            filter state, actions, reducer, selectors
     hooks/            usePaymentsPage state and query hook
     components/       SearchForm, PaymentsTable, Pagination, StatusMessage
@@ -97,6 +98,7 @@ flowchart LR
 - Types: Payment, PaymentStatus, Currency, PaymentSearchParams, PaymentSearchResponse, ApiErrorBody.
 - `shared/types` exports types only: no functions, no constants, no schemas.
 - Frontend and stand-in backend import the same contract, so a change reaches both.
+- A type that only one module uses lives in that module's `types/` folder when more than one of its files uses it. A type used by one file stays in that file, and component props stay with their component.
 
 ## Services
 

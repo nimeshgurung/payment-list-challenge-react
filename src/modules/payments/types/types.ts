@@ -1,4 +1,4 @@
-import type { Payment } from "@shared/types";
+import type { Payment, PaymentSearchParams } from "@shared/types";
 
 export type PaymentRow = {
   id: Payment["id"];
@@ -7,4 +7,8 @@ export type PaymentRow = {
   customer: string;
   currency: string;
   status: Payment["status"];
+};
+
+export type FilterState = Pick<PaymentSearchParams, "search"> & {
+  draftSearch: string;
 };

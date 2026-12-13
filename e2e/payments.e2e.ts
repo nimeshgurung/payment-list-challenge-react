@@ -17,3 +17,26 @@ test("the payments table loads with no accessibility violations", async ({ page 
 
   await expectNoAccessibilityViolations(page);
 });
+
+test("a payment can be searched for and cleared with the keyboard alone", async ({ page }) => {
+  const rows = page.getByRole("table", { name: I18N.PAGE_TITLE }).getByRole("row");
+
+  await page.goto("/");
+  await expect(rows).toHaveCount(6);
+
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("searchbox", { name: I18N.SEARCH_LABEL })).toBeFocused();
+  await page.keyboard.type("pay_134_1");
+  await page.keyboard.press("Enter");
+
+  await expect(rows).toHaveCount(2);
+  await expectNoAccessibilityViolations(page);
+
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("button", { name: I18N.CLEAR_FILTERS })).toBeFocused();
+  await page.keyboard.press("Enter");
+
+  await expect(page.getByRole("searchbox", { name: I18N.SEARCH_LABEL })).toHaveValue("");
+  await expect(rows).toHaveCount(6);
+});

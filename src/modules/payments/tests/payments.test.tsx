@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import { API_URL } from "@/constants";
@@ -25,13 +25,35 @@ async function findBodyRows() {
   return within(table).getAllByRole("row").slice(1);
 }
 
+const getSearchInput = () => screen.getByRole("searchbox", { name: I18N.SEARCH_LABEL });
+const getSearchButton = () => screen.getByRole("button", { name: I18N.SEARCH_BUTTON });
+const queryClearButton = () => screen.queryByRole("button", { name: I18N.CLEAR_FILTERS });
+
+function search(text: string) {
+  fireEvent.change(getSearchInput(), { target: { value: text } });
+  fireEvent.click(getSearchButton());
+}
+
+function recordRequests() {
+  const requested: URLSearchParams[] = [];
+
+  server.events.on("request:start", ({ request }) => {
+    requested.push(new URL(request.url).searchParams);
+  });
+
+  return requested;
+}
+
 const cellTexts = (row: HTMLElement) =>
   within(row)
     .getAllByRole("cell")
     .map((cell) => cell.textContent);
 
 beforeAll(() => server.listen());
-afterEach(() => server.resetHandlers());
+afterEach(() => {
+  server.resetHandlers();
+  server.events.removeAllListeners();
+});
 afterAll(() => server.close());
 
 describe("payments page: list", () => {
@@ -94,5 +116,79 @@ describe("payments page: list", () => {
       I18N.EMPTY_CUSTOMER,
       I18N.EMPTY_CURRENCY,
     ]);
+  });
+});
+
+describe("payments page: search and clear", () => {
+  it("labels the search box and shows its placeholder", () => {
+    renderPage();
+
+    expect(getSearchInput()).toHaveAttribute("placeholder", I18N.SEARCH_PLACEHOLDER);
+    expect(getSearchInput()).toHaveValue("");
+  });
+
+  it("shows only the matching payment after a search", async () => {
+    renderPage();
+    await findBodyRows();
+
+    search("pay_134_1");
+
+    await waitFor(async () => expect(await findBodyRows()).toHaveLength(1));
+    expect(cellTexts((await findBodyRows())[0]!)[0]).toBe("pay_134_1");
+  });
+
+  it("searches when the form is submitted from the keyboard", async () => {
+    renderPage();
+    await findBodyRows();
+
+    fireEvent.change(getSearchInput(), { target: { value: "pay_134_5" } });
+    fireEvent.submit(getSearchInput().closest("form")!);
+
+    await waitFor(async () => expect(await findBodyRows()).toHaveLength(1));
+  });
+
+  it("does not search while the user is still typing", async () => {
+    const requested = recordRequests();
+    renderPage();
+    await findBodyRows();
+
+    fireEvent.change(getSearchInput(), { target: { value: "pay_134_1" } });
+
+    expect(await findBodyRows()).toHaveLength(5);
+    expect(requested).toHaveLength(1);
+  });
+
+  it("sends the search without surrounding spaces", async () => {
+    const requested = recordRequests();
+    renderPage();
+    await findBodyRows();
+
+    search("  pay_134_1  ");
+
+    await waitFor(() => expect(requested).toHaveLength(2));
+    expect(requested[1]?.get("search")).toBe("pay_134_1");
+  });
+
+  it("offers Clear Filters only when there is something to clear", async () => {
+    renderPage();
+    await findBodyRows();
+    expect(queryClearButton()).not.toBeInTheDocument();
+
+    fireEvent.change(getSearchInput(), { target: { value: "pay" } });
+
+    expect(queryClearButton()).toBeInTheDocument();
+  });
+
+  it("empties the search box, hides the button and restores the list on clear", async () => {
+    renderPage();
+    await findBodyRows();
+    search("pay_134_1");
+    await waitFor(async () => expect(await findBodyRows()).toHaveLength(1));
+
+    fireEvent.click(queryClearButton()!);
+
+    expect(getSearchInput()).toHaveValue("");
+    expect(queryClearButton()).not.toBeInTheDocument();
+    await waitFor(async () => expect(await findBodyRows()).toHaveLength(5));
   });
 });

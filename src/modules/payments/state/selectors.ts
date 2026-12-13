@@ -1,7 +1,14 @@
 import type { Payment } from "@shared/types";
 import { formatAmount, formatDate } from "@/common/format";
 import { t } from "@/common/i18n";
-import type { FilterState, PaymentRow } from "../types";
+import type { FilterState, PaymentRow, PaymentsStatus } from "../types";
+
+type QuerySnapshot = {
+  isPending: boolean;
+  isError: boolean;
+  errorStatus: number | undefined;
+  rowCount: number;
+};
 
 export const toPaymentRow = (payment: Payment): PaymentRow => ({
   id: payment.id,
@@ -14,19 +21,6 @@ export const toPaymentRow = (payment: Payment): PaymentRow => ({
 
 export const hasActiveFilters = (filters: FilterState): boolean =>
   filters.draftSearch !== "" || filters.search !== "";
-
-type PaymentsStatus =
-  | { kind: "loading" }
-  | { kind: "ready" }
-  | { kind: "empty"; message: string }
-  | { kind: "error"; message: string };
-
-type QuerySnapshot = {
-  isPending: boolean;
-  isError: boolean;
-  errorStatus: number | undefined;
-  rowCount: number;
-};
 
 export function errorMessage(status: number | undefined): string {
   if (status === 404) {

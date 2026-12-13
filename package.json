@@ -13,7 +13,7 @@
     "fallow": "fallow --fail-on-issues",
     "doctor": "react-doctor -y .",
     "test:own": "vitest run --exclude src/App.test.tsx",
-    "test:steps": "vitest run src/App.test.tsx -t \"Step [1-5]:\"",
+    "test:steps": "vitest run src/App.test.tsx -t \"Step [1-7]:\"",
     "e2e": "playwright test",
     "check": "npm run format:check && npm run lint && npm run typecheck && npm run fallow && npm run doctor && npm run test:own && npm run test:steps",
     "preview": "vite preview",

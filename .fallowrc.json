@@ -95,7 +95,7 @@
   },
   "overrides": [
     {
-      "files": ["src/common/ui/**", "src/constants/index.ts"],
+      "files": ["src/common/ui/**"],
       "rules": {
         "unused-exports": "off"
       }

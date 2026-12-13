@@ -33,6 +33,9 @@ test("a payment can be searched for and cleared with the keyboard alone", async 
   await expectNoAccessibilityViolations(page);
 
   await page.keyboard.press("Tab");
+  await expect(page.getByRole("combobox", { name: I18N.CURRENCY_FILTER_LABEL })).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("button", { name: I18N.SEARCH_BUTTON })).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(page.getByRole("button", { name: I18N.CLEAR_FILTERS })).toBeFocused();
   await page.keyboard.press("Enter");
@@ -48,5 +51,16 @@ test("a missing payment shows an error with no accessibility violations", async 
   await page.getByRole("button", { name: I18N.SEARCH_BUTTON }).click();
 
   await expect(page.getByRole("alert")).toHaveText(I18N.PAYMENT_NOT_FOUND);
+  await expectNoAccessibilityViolations(page);
+});
+
+test("payments can be filtered by currency with no accessibility violations", async ({ page }) => {
+  const table = page.getByRole("table", { name: I18N.PAGE_TITLE });
+
+  await page.goto("/");
+  await page.getByRole("combobox", { name: I18N.CURRENCY_FILTER_LABEL }).selectOption("ZAR");
+
+  await expect(table.getByRole("row")).toHaveCount(5);
+  await expect(table.getByRole("cell", { name: "ZAR", exact: true })).toHaveCount(4);
   await expectNoAccessibilityViolations(page);
 });

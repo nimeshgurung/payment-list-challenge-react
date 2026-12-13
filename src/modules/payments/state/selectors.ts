@@ -20,7 +20,7 @@ export const toPaymentRow = (payment: Payment): PaymentRow => ({
 });
 
 export const hasActiveFilters = (filters: FilterState): boolean =>
-  filters.draftSearch !== "" || filters.search !== "";
+  filters.draftSearch !== "" || filters.search !== "" || filters.currency !== "";
 
 export function errorMessage(status: number | undefined): string {
   if (status === 404) {

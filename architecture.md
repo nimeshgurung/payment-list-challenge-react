@@ -6,6 +6,7 @@
 shared/               frontend-backend contract, imported as @shared
   types/              type exports only, no runtime code
   schemas/            Zod schemas and the contract test
+functions/            preview-only API, answers /api/payments from the mock handlers
 src/                  application source
   App.tsx             app shell and QueryClient
   main.tsx            React 19 and MSW entry
@@ -225,7 +226,7 @@ flowchart LR
     PW["Playwright +<br/>axe-core"]
   end
   subgraph Preview["preview job"]
-    BD["Build with<br/>mock API"] --> CF["Cloudflare<br/>Pages"] --> CM["Comment the<br/>URL on the PR"]
+    BD["Build the app and<br/>the API function"] --> CF["Cloudflare<br/>Pages"] --> CM["Comment the<br/>URL on the PR"]
   end
   PR["Pull request"] --> OF
   PR --> PW
@@ -244,11 +245,11 @@ flowchart LR
 | OpenTelemetry | Vendor-neutral telemetry standard with a console exporter. | Instrument once to the open standard; output goes to the console until a backend is chosen, then one exporter line changes. |
 | Vitest with Testing Library and fast-check | The test runner. | Already the challenge's runner; one runner for its suite and ours. |
 | Playwright with axe-core | Browser automation plus an accessibility scanner. | The only check that sees real focus, layout, and keyboard behaviour. |
-| Cloudflare Pages | Static hosting with one address per branch. | Each pull request gets a live preview with the mock API running, so a reviewer can use the change without checking it out. |
+| Cloudflare Pages | Static hosting with one address per branch. | Each pull request gets a live preview. A Pages Function serves the API from the mock handlers, so the link works in any browser and a reviewer can use the change without checking it out. |
 
 - `npm run check` runs the verify job locally; `npm run e2e` runs the browser job.
 - The pipeline is `.github/workflows/ci.yml`: the verify and browser jobs run in parallel on every pull request.
-- When both pass, the preview job builds the app with the mock API on, deploys it to Cloudflare Pages, and comments the address on the pull request.
+- When both pass, the preview job builds the app, deploys it to Cloudflare Pages with a function that serves the API from the mock handlers, and comments the address on the pull request.
 
 ## House rules
 

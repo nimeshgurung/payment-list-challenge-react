@@ -202,6 +202,7 @@ Playwright drives the dev server in a real browser for what jsdom cannot see: fo
 - Lives in `e2e/*.e2e.ts`; that suffix keeps Vitest from picking the flows up.
 - Playwright starts the dev server on its own port, 4317, with the mock backend.
 - Flows: table load, keyboard-only search and clear, the not-found error, the currency filter, and paging; each runs an `axe-core` scan.
+- Every flow also fails on any issue Chrome's DevTools would report for the page, such as a form field with no name; the flows run in full Chromium because the headless shell skips those checks.
 
 ## Utility functions
 
@@ -249,7 +250,7 @@ flowchart LR
 | React Doctor | Deterministic scan for React-specific problems (`--no-telemetry`). | Catches React-specific problems in state, effects, performance, and accessibility that generic lint rules miss. |
 | OpenTelemetry | Vendor-neutral telemetry standard with a console exporter. | Instrument once to the open standard; output goes to the console until a backend is chosen, then one exporter line changes. |
 | Vitest with Testing Library and fast-check | The test runner. | Already the challenge's runner; one runner for its suite and ours. |
-| Playwright with axe-core | Browser automation plus an accessibility scanner. | The only check that sees real focus, layout, and keyboard behaviour. |
+| Playwright with axe-core | Browser automation plus an accessibility scanner. | The only check that sees real focus, layout, and keyboard behaviour, and the only one that sees what Chrome's DevTools flags on the page. |
 | Cloudflare Pages | Static hosting with one address per branch. | Each pull request gets a live preview. A Pages Function serves the API from the mock handlers, so the link works in any browser and a reviewer can use the change without checking it out. |
 
 - `npm run check` runs the verify job locally, including the challenge's own suite; `npm run e2e` runs the browser job.

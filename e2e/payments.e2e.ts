@@ -1,7 +1,37 @@
 import { AxeBuilder } from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
+import { test as base, expect } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import { I18N } from "../src/constants/i18n";
+
+const MOCK_LIBRARY_SCRIPT = "/deps/msw.js";
+
+const test = base.extend<{ browserIssues: string[] }>({
+  browserIssues: [
+    async ({ page }, use) => {
+      const devtools = await page.context().newCDPSession(page);
+      const issues: string[] = [];
+
+      devtools.on("Audits.issueAdded", ({ issue }) => {
+        const { genericIssueDetails, performanceIssueDetails } = issue.details;
+        const source = performanceIssueDetails?.sourceCodeLocation?.url ?? "";
+
+        if (!source.includes(MOCK_LIBRARY_SCRIPT)) {
+          issues.push(
+            genericIssueDetails?.errorType ??
+              performanceIssueDetails?.performanceIssueType ??
+              issue.code,
+          );
+        }
+      });
+      await devtools.send("Audits.enable");
+
+      await use(issues);
+
+      expect(issues).toEqual([]);
+    },
+    { auto: true },
+  ],
+});
 
 async function expectNoAccessibilityViolations(page: Page) {
   const { violations } = await new AxeBuilder({ page }).analyze();

@@ -2,7 +2,8 @@ import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { CURRENCIES } from "@/constants";
 import { filterReducer, initialFilterState } from "../state/filterReducer";
-import type { FilterAction, FilterState } from "../state/filterReducer";
+import type { FilterAction } from "../state/filterReducer";
+import type { FilterState } from "../types";
 import { hasActiveFilters } from "../state/selectors";
 
 const anyCurrency = fc.constantFrom("", ...CURRENCIES);

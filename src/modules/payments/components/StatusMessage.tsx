@@ -1,9 +1,7 @@
 import { EmptyBox, ErrorBox } from "@/common/ui";
+import type { PaymentsStatus } from "../types";
 
-type StatusMessageProps = {
-  kind: "empty" | "error";
-  message: string;
-};
+type StatusMessageProps = Extract<PaymentsStatus, { message: string }>;
 
 export const StatusMessage = ({ kind, message }: StatusMessageProps) =>
   kind === "error" ? (

@@ -36,8 +36,7 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run e2e
 
-  preview:
-    if: github.event_name == 'pull_request'
+  deploy:
     needs: [verify, browser]
     runs-on: ubuntu-latest
     permissions:
@@ -56,8 +55,9 @@ jobs:
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy dist --project-name=payment-list-challenge --branch=${{ github.head_ref }}
-      - run: gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --edit-last --create-if-none --body "$BODY"
+          command: pages deploy dist --project-name=payment-list-challenge --branch=${{ github.head_ref || github.ref_name }}
+      - if: github.event_name == 'pull_request'
+        run: gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --edit-last --create-if-none --body "$BODY"
         env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}

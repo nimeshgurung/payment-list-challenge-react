@@ -1,10 +1,8 @@
 # Payment Search: solution
 
-All eight steps are implemented. Live: https://step-6-hardening.payment-list-challenge.pages.dev
+All eight steps are implemented. Live: https://payment-list-challenge.pages.dev
 
 ## Run it
-
-Requires Node 24.
 
 | Command | What it does |
 |---|---|
@@ -19,8 +17,6 @@ Requires Node 24.
 - [Pull requests](https://github.com/nimeshgurung/payment-list-challenge-react/pulls?q=is%3Apr+is%3Amerged): one per step, each with before and after diagrams, a verification comment and a live preview.
 
 ---
-
-The original challenge brief follows.
 
 # 💳 Payment Search Challenge
 

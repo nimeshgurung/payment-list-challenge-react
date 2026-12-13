@@ -6,7 +6,7 @@
 shared/                 frontend-backend contract, imported as @shared
   types/                type exports only, no runtime code
   schemas/              Zod schemas and the contract test
-functions/              preview-only API, answers /api/payments from the mock handlers
+functions/              hosted API, answers /api/payments from the mock handlers
 src/                    application source
   App.tsx               app shell and QueryClient
   AppErrorBoundary.tsx  fallback for render errors, reports them
@@ -231,7 +231,7 @@ flowchart LR
   subgraph Browser["browser job"]
     PW["Playwright +<br/>axe-core"]
   end
-  subgraph Preview["preview job"]
+  subgraph Preview["deploy job"]
     BD["Build the app and<br/>the API function"] --> CF["Cloudflare<br/>Pages"] --> CM["Comment the<br/>URL on the PR"]
   end
   PR["Pull request"] --> OF
@@ -239,6 +239,7 @@ flowchart LR
   VT --> BD
   PW --> BD
   CM --> MG["Merge"]
+  MG --> LV["main deploys to<br/>the live app"]
 ```
 
 | Tool | What it is | Why we chose it |
@@ -251,11 +252,11 @@ flowchart LR
 | OpenTelemetry | Vendor-neutral telemetry standard with a console exporter. | Instrument once to the open standard; output goes to the console until a backend is chosen, then one exporter line changes. |
 | Vitest with Testing Library and fast-check | The test runner. | Already the challenge's runner; one runner for its suite and ours. |
 | Playwright with axe-core | Browser automation plus an accessibility scanner. | The only check that sees real focus, layout, and keyboard behaviour, and the only one that sees what Chrome's DevTools flags on the page. |
-| Cloudflare Pages | Static hosting with one address per branch. | Each pull request gets a live preview. A Pages Function serves the API from the mock handlers, so the link works in any browser and a reviewer can use the change without checking it out. |
+| Cloudflare Pages | Static hosting with one address per branch. | Each pull request gets a live preview and `main` gets the live app. A Pages Function serves the API from the mock handlers, so the links work in any browser and a reviewer can use the change without checking it out. |
 
 - `npm run check` runs the verify job locally, including the challenge's own suite; `npm run e2e` runs the browser job.
-- The pipeline is `.github/workflows/ci.yml`: the verify and browser jobs run in parallel on every pull request.
-- When both pass, the preview job builds the app, deploys it to Cloudflare Pages with a function that serves the API from the mock handlers, and comments the address on the pull request.
+- The pipeline is `.github/workflows/ci.yml`: the verify and browser jobs run in parallel on every pull request and on every push to `main`.
+- When both pass, the deploy job builds the app and deploys it to Cloudflare Pages with a function that serves the API from the mock handlers. A pull request gets its own preview address, commented on the pull request; `main` goes to the live app.
 
 ## House rules
 

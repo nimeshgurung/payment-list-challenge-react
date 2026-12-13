@@ -1,3 +1,27 @@
+# Payment Search: solution
+
+All eight steps are implemented. Live: https://step-6-hardening.payment-list-challenge.pages.dev
+
+## Run it
+
+Requires Node 24.
+
+| Command | What it does |
+|---|---|
+| `npm install` then `npm run dev` | Starts the app on http://localhost:3000 with the mock API |
+| `npm test` | Runs every test, including the challenge's own suite |
+| `npm run check` | Format, lint, types, dead code, React checks and tests: what CI runs |
+| `npx playwright install chromium` then `npm run e2e` | Browser flows with accessibility and DevTools-issue checks |
+
+## Where to look
+
+- [architecture.md](architecture.md): structure, state, shared contract, observability, testing and the pipeline, as diagrams.
+- [Pull requests](https://github.com/nimeshgurung/payment-list-challenge-react/pulls?q=is%3Apr+is%3Amerged): one per step, each with before and after diagrams, a verification comment and a live preview.
+
+---
+
+The original challenge brief follows.
+
 # 💳 Payment Search Challenge
 
 Welcome to the Payment Search Challenge! This is a frontend coding challenge designed to assess your ability to implement a payment search feature using modern web technologies.

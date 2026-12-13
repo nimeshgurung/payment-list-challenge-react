@@ -1,7 +1,8 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { filterReducer, initialFilterState } from "../state/filterReducer";
-import type { FilterAction, FilterState } from "../state/filterReducer";
+import type { FilterAction } from "../state/filterReducer";
+import type { FilterState } from "../types";
 import { hasActiveFilters } from "../state/selectors";
 
 const anyAction: fc.Arbitrary<FilterAction> = fc.oneof(

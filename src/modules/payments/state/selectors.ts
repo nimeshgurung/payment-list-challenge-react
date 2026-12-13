@@ -1,16 +1,16 @@
-import type { Payment } from "@shared/types";
+import type { Payment, PaymentSearchResponse } from "@shared/types";
 import { formatAmount, formatDate } from "@/common/format";
 import { t } from "@/common/i18n";
-import type { FilterState } from "./filterReducer";
+import type { FilterState, PaymentRow, PaymentsStatus } from "../types";
 
-export type PaymentRow = {
-  id: string;
-  date: string;
-  amount: string;
-  customer: string;
-  currency: string;
-  status: string;
+type QuerySnapshot = {
+  isPending: boolean;
+  isError: boolean;
+  errorStatus: number | undefined;
+  rowCount: number;
 };
+
+type PageWindow = Pick<PaymentSearchResponse, "page" | "pageSize" | "total">;
 
 export const toPaymentRow = (payment: Payment): PaymentRow => ({
   id: payment.id,
@@ -23,19 +23,6 @@ export const toPaymentRow = (payment: Payment): PaymentRow => ({
 
 export const hasActiveFilters = (filters: FilterState): boolean =>
   filters.draftSearch !== "" || filters.search !== "" || filters.currency !== "";
-
-type PaymentsStatus =
-  | { kind: "loading" }
-  | { kind: "ready" }
-  | { kind: "empty"; message: string }
-  | { kind: "error"; message: string };
-
-type QuerySnapshot = {
-  isPending: boolean;
-  isError: boolean;
-  errorStatus: number | undefined;
-  rowCount: number;
-};
 
 export function errorMessage(status: number | undefined): string {
   if (status === 404) {
@@ -59,12 +46,6 @@ export function toPaymentsStatus(query: QuerySnapshot): PaymentsStatus {
   }
   return { kind: "ready" };
 }
-
-type PageWindow = {
-  page: number;
-  pageSize: number;
-  total: number;
-};
 
 export const toPagination = ({ page, pageSize, total }: PageWindow) => ({
   page,

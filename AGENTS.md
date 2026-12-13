@@ -8,6 +8,7 @@ Read `architecture.md` before changing anything.
 - Do not create Markdown files; `README.md`, `architecture.md`, `AGENTS.md`, and the pull request template are the only ones.
 - User-facing text comes only from `src/constants/i18n.ts`.
 - `shared/types` exports types only: no functions, constants, or schemas.
+- A module's `types/` folder holds types used by more than one of its files, with no runtime code; a type used by one file stays in that file, and component props stay with their component.
 - No `utils`, `helpers`, or `lib` folder inside a module.
 - Before writing a helper: use the platform, then an approved library (`date-fns`, `es-toolkit`) imported one function at a time; put domain logic in module `state/`; put anything left in `src/common/format`.
 - Search for an existing function before writing one; duplicates fail the build.

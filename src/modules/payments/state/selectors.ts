@@ -1,4 +1,4 @@
-import type { Payment } from "@shared/types";
+import type { Payment, PaymentSearchResponse } from "@shared/types";
 import { formatAmount, formatDate } from "@/common/format";
 import { t } from "@/common/i18n";
 import type { FilterState, PaymentRow, PaymentsStatus } from "../types";
@@ -9,6 +9,8 @@ type QuerySnapshot = {
   errorStatus: number | undefined;
   rowCount: number;
 };
+
+type PageWindow = Pick<PaymentSearchResponse, "page" | "pageSize" | "total">;
 
 export const toPaymentRow = (payment: Payment): PaymentRow => ({
   id: payment.id,
@@ -44,3 +46,9 @@ export function toPaymentsStatus(query: QuerySnapshot): PaymentsStatus {
   }
   return { kind: "ready" };
 }
+
+export const toPagination = ({ page, pageSize, total }: PageWindow) => ({
+  page,
+  canGoPrevious: page > 1,
+  canGoNext: page * pageSize < total,
+});

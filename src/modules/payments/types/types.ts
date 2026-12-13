@@ -9,7 +9,7 @@ export type PaymentRow = {
   status: Payment["status"];
 };
 
-export type FilterState = Pick<PaymentSearchParams, "search" | "currency"> & {
+export type FilterState = Pick<PaymentSearchParams, "search" | "currency" | "page"> & {
   draftSearch: string;
 };
 

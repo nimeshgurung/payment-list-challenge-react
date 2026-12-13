@@ -1,10 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { useReducer } from "react";
 import type { PaymentSearchParams } from "@shared/types";
-import { searchPayments } from "@/api";
+import { ApiError, searchPayments } from "@/api";
 import { createTracker } from "@/common/observability";
 import { filterReducer, initialFilterState } from "../state/filterReducer";
-import { hasActiveFilters, toPaymentRow } from "../state/selectors";
+import { hasActiveFilters, toPaymentRow, toPaymentsStatus } from "../state/selectors";
 
 type PaymentEvents = {
   search_submitted: { hasSearch: boolean };
@@ -29,6 +29,8 @@ export function usePaymentsPage() {
     queryFn: () => searchPayments(params),
   });
 
+  const rows = query.data?.payments.map(toPaymentRow) ?? [];
+
   return {
     search: {
       draft: filters.draftSearch,
@@ -43,7 +45,12 @@ export function usePaymentsPage() {
         track("filters_cleared", {});
       },
     },
-    isLoading: query.isPending,
-    rows: query.data?.payments.map(toPaymentRow) ?? [],
+    status: toPaymentsStatus({
+      isPending: query.isPending,
+      isError: query.isError,
+      errorStatus: query.error instanceof ApiError ? query.error.status : undefined,
+      rowCount: rows.length,
+    }),
+    rows,
   };
 }

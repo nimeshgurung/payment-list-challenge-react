@@ -12,3 +12,9 @@ export type PaymentRow = {
 export type FilterState = Pick<PaymentSearchParams, "search"> & {
   draftSearch: string;
 };
+
+export type PaymentsStatus =
+  | { kind: "loading" }
+  | { kind: "ready" }
+  | { kind: "empty"; message: string }
+  | { kind: "error"; message: string };

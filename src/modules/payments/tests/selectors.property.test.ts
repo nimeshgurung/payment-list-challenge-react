@@ -2,7 +2,7 @@ import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import type { Payment } from "@shared/types";
 import { I18N } from "@/constants/i18n";
-import { toPaymentRow } from "../state/selectors";
+import { errorMessage, toPaymentRow, toPaymentsStatus } from "../state/selectors";
 
 const optionalText = fc.option(fc.string({ minLength: 1 }), { nil: undefined });
 const anyPayment: fc.Arbitrary<Payment> = fc.record({
@@ -39,6 +39,67 @@ describe("toPaymentRow", () => {
 
         expect(row.customer).toBe(payment.customerName || I18N.EMPTY_CUSTOMER);
         expect(row.currency).toBe(payment.currency || I18N.EMPTY_CURRENCY);
+      }),
+    );
+  });
+});
+
+const anyStatusCode = fc.option(fc.integer({ min: 100, max: 599 }), { nil: undefined });
+const anyQuery = fc.record({
+  isPending: fc.boolean(),
+  isError: fc.boolean(),
+  errorStatus: anyStatusCode,
+  rowCount: fc.nat({ max: 5 }),
+});
+
+describe("errorMessage", () => {
+  it("maps every status to exactly one of the three messages", () => {
+    fc.assert(
+      fc.property(anyStatusCode, (status) => {
+        expect([
+          I18N.PAYMENT_NOT_FOUND,
+          I18N.INTERNAL_SERVER_ERROR,
+          I18N.SOMETHING_WENT_WRONG,
+        ]).toContain(errorMessage(status));
+      }),
+    );
+  });
+
+  it("says not found only for 404 and server error only for 5xx", () => {
+    fc.assert(
+      fc.property(anyStatusCode, (status) => {
+        const message = errorMessage(status);
+
+        expect(message === I18N.PAYMENT_NOT_FOUND).toBe(status === 404);
+        expect(message === I18N.INTERNAL_SERVER_ERROR).toBe(status !== undefined && status >= 500);
+      }),
+    );
+  });
+});
+
+describe("toPaymentsStatus", () => {
+  it("puts an error first, then loading, then empty, then ready", () => {
+    fc.assert(
+      fc.property(anyQuery, (query) => {
+        const expected = query.isError
+          ? "error"
+          : query.isPending
+            ? "loading"
+            : query.rowCount === 0
+              ? "empty"
+              : "ready";
+
+        expect(toPaymentsStatus(query).kind).toBe(expected);
+      }),
+    );
+  });
+
+  it("carries a message exactly when there is no table to show", () => {
+    fc.assert(
+      fc.property(anyQuery, (query) => {
+        const status = toPaymentsStatus(query);
+
+        expect("message" in status).toBe(status.kind === "error" || status.kind === "empty");
       }),
     );
   });

@@ -39,6 +39,7 @@ export const ErrorBox = styled.div`
 `;
 
 export const EmptyBox = styled.div`
+  display: block;
   color: #4b5563;
   text-align: center;
   background-color: #f9fafb;

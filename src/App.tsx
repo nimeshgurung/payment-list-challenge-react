@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useState } from "react";
 import { t } from "@/common/i18n";
 import { PaymentsPage } from "@/modules/payments";
+import { AppErrorBoundary } from "./AppErrorBoundary";
 
 const createQueryClient = () =>
   new QueryClient({
@@ -24,7 +25,9 @@ function App() {
           </div>
         </header>
         <main className="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
-          <PaymentsPage />
+          <AppErrorBoundary>
+            <PaymentsPage />
+          </AppErrorBoundary>
         </main>
       </div>
     </QueryClientProvider>

@@ -40,3 +40,13 @@ test("a payment can be searched for and cleared with the keyboard alone", async 
   await expect(page.getByRole("searchbox", { name: I18N.SEARCH_LABEL })).toHaveValue("");
   await expect(rows).toHaveCount(6);
 });
+
+test("a missing payment shows an error with no accessibility violations", async ({ page }) => {
+  await page.goto("/");
+
+  await page.getByRole("searchbox", { name: I18N.SEARCH_LABEL }).fill("pay_404");
+  await page.getByRole("button", { name: I18N.SEARCH_BUTTON }).click();
+
+  await expect(page.getByRole("alert")).toHaveText(I18N.PAYMENT_NOT_FOUND);
+  await expectNoAccessibilityViolations(page);
+});

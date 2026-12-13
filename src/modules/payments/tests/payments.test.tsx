@@ -192,3 +192,51 @@ describe("payments page: search and clear", () => {
     await waitFor(async () => expect(await findBodyRows()).toHaveLength(5));
   });
 });
+
+describe("payments page: error and empty states", () => {
+  it.each([
+    ["pay_404", I18N.PAYMENT_NOT_FOUND],
+    ["pay_500", I18N.INTERNAL_SERVER_ERROR],
+    ["401", I18N.SOMETHING_WENT_WRONG],
+    ["no_such_payment", I18N.PAYMENT_NOT_FOUND],
+  ])("announces the right message for a search for %s", async (text, message) => {
+    renderPage();
+    await findBodyRows();
+
+    search(text);
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(message);
+    expect(screen.queryByRole("table")).not.toBeInTheDocument();
+  });
+
+  it("shows the generic message when the response breaks the contract", async () => {
+    server.use(http.get(`*${API_URL}`, () => HttpResponse.json({ payments: "none" })));
+    renderPage();
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(I18N.SOMETHING_WENT_WRONG);
+  });
+
+  it("says no payments were found when a page comes back empty", async () => {
+    server.use(
+      http.get(`*${API_URL}`, () =>
+        HttpResponse.json({ payments: [], total: 0, page: 1, pageSize: 5 }),
+      ),
+    );
+    renderPage();
+
+    expect(await screen.findByRole("status")).toHaveTextContent(I18N.NO_PAYMENTS_FOUND);
+    expect(screen.queryByRole("table")).not.toBeInTheDocument();
+  });
+
+  it("recovers to the list when the filters are cleared after an error", async () => {
+    renderPage();
+    await findBodyRows();
+    search("pay_500");
+    await screen.findByRole("alert");
+
+    fireEvent.click(queryClearButton()!);
+
+    expect(await findBodyRows()).toHaveLength(5);
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+});

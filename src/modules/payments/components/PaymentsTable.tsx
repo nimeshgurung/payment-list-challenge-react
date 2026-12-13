@@ -10,7 +10,7 @@ import {
   TableRow,
   TableWrapper,
 } from "@/common/ui";
-import type { PaymentRow } from "../state/selectors";
+import type { PaymentRow } from "../types";
 
 const columns = [
   "TABLE_HEADER_PAYMENT_ID",

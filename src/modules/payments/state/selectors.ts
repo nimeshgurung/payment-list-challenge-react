@@ -1,15 +1,7 @@
 import type { Payment } from "@shared/types";
 import { formatAmount, formatDate } from "@/common/format";
 import { t } from "@/common/i18n";
-
-export type PaymentRow = {
-  id: string;
-  date: string;
-  amount: string;
-  customer: string;
-  currency: string;
-  status: string;
-};
+import type { PaymentRow } from "../types";
 
 export const toPaymentRow = (payment: Payment): PaymentRow => ({
   id: payment.id,

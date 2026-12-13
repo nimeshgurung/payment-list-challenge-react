@@ -222,10 +222,14 @@ flowchart LR
   subgraph Browser["browser job"]
     PW["Playwright +<br/>axe-core"]
   end
+  subgraph Preview["preview job"]
+    BD["Build with<br/>mock API"] --> CF["Cloudflare<br/>Pages"] --> CM["Comment the<br/>URL on the PR"]
+  end
   PR["Pull request"] --> OF
   PR --> PW
-  VT --> MG["Merge"]
-  PW --> MG
+  VT --> BD
+  PW --> BD
+  CM --> MG["Merge"]
 ```
 
 | Tool | What it is | Why we chose it |
@@ -238,9 +242,11 @@ flowchart LR
 | OpenTelemetry | Vendor-neutral telemetry standard with a console exporter. | Instrument once to the open standard; output goes to the console until a backend is chosen, then one exporter line changes. |
 | Vitest with Testing Library and fast-check | The test runner. | Already the challenge's runner; one runner for its suite and ours. |
 | Playwright with axe-core | Browser automation plus an accessibility scanner. | The only check that sees real focus, layout, and keyboard behaviour. |
+| Cloudflare Pages | Static hosting with one address per branch. | Each pull request gets a live preview with the mock API running, so a reviewer can use the change without checking it out. |
 
 - `npm run check` runs the verify job locally; `npm run e2e` runs the browser job.
-- The pipeline is `.github/workflows/ci.yml`: both jobs run in parallel on every pull request.
+- The pipeline is `.github/workflows/ci.yml`: the verify and browser jobs run in parallel on every pull request.
+- When both pass, the preview job builds the app with the mock API on, deploys it to Cloudflare Pages, and comments the address on the pull request.
 
 ## House rules
 

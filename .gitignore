@@ -6,3 +6,4 @@ junit.xml
 playwright-report
 test-results
 .DS_Store
+.wrangler

@@ -51,8 +51,6 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx vite build
-        env:
-          NODE_ENV: development
       - id: deploy
         uses: cloudflare/wrangler-action@v3
         with:

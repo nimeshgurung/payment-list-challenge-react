@@ -1,7 +1,4 @@
-export type FilterState = {
-  draftSearch: string;
-  search: string;
-};
+import type { FilterState } from "../types";
 
 export type FilterAction =
   | { type: "draftChanged"; text: string }

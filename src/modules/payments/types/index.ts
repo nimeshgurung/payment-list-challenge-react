@@ -1,1 +1,1 @@
-export type { PaymentRow } from "./types";
+export type { FilterState, PaymentRow } from "./types";
